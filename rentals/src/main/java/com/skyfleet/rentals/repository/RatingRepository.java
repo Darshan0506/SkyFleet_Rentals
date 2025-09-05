@@ -10,5 +10,7 @@ public interface RatingRepository extends JpaRepository<Rating, Long>{
 
 	List<Rating> findByBookingId(Long bookingId);
 
+	List<Rating> findByDroneId(Long droneId);
+
 
 }

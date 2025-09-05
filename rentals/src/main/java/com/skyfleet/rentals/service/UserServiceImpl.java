@@ -42,6 +42,9 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public UserResponseDTO saveUser(AddUserDTO user) {
+    	if (!Boolean.TRUE.equals(user.getAcceptTerms())) {
+            throw new ApiException("Please accept the terms and conditions");
+        }
        if(userRepository.existsByEmail(user.getEmail()))
     	   throw new ApiException("User Already Exists....!!!!");
        User entity= modelMapper.map(user, User.class);

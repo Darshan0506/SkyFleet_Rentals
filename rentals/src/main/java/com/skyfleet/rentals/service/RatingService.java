@@ -11,4 +11,5 @@ public interface RatingService {
     RatingResponseDTO getRatingById(Long id);
     void deleteRating(Long id);
     List<RatingResponseDTO> getRatingsByBookingId(Long bookingId);
+    List<RatingResponseDTO> getRatingsByDroneId(Long droneId);
 }

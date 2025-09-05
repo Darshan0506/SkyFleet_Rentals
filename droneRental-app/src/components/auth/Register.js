@@ -3,6 +3,8 @@ import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { Formik, Form, Field, ErrorMessage } from "formik";
 import * as Yup from "yup";
+import "react-phone-input-2/lib/bootstrap.css";
+import PhoneInput from "react-phone-input-2"; // <-- Importing PhoneInput component
 
 const Register = () => {
   const { register } = useAuth();
@@ -14,30 +16,50 @@ const Register = () => {
   const initialValues = {
     name: "",
     email: "",
-    phone: "",
+    phone: "", // <-- stores value from react-phone-input-2 (e.g. "+919876543210")
     address: "",
     password: "",
     confirmPassword: "",
     acceptTerms: false,
   };
 
+  // Updated phone validation for E.164 international format, including country code.
   const validationSchema = Yup.object({
-    name: Yup.string().min(2).max(100).required("Name is required"),
-    email: Yup.string().email().required("Email is required"),
-    phone: Yup.string()
-      .matches(/^[\+]?[1-9][\d]{0,15}$/, "Invalid phone number")
-      .required(),
-    address: Yup.string().min(10).max(500).required("Address is required"),
-    password: Yup.string()
-      .min(8)
+    name: Yup.string()
+      .min(2, "Name must be at least 2 characters")
+      .max(100, "Name must be at most 100 characters")
       .matches(
-        /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])/,
-        "Password must contain at least 8 characters, 1 uppercase, 1 lowercase, 1 number and 1 special character"
+        /^[A-Za-z\s.']+$/,
+        "Name can only contain letters, spaces, and periods"
+      )
+      .required("Name is required"),
+    email: Yup.string()
+      .email("Enter a valid email address")
+      .required("Email is required")
+      .matches(/^\S+@\S+\.\S+$/, "Email cannot have whitespace"),
+    phone: Yup.string()
+      .matches(
+        /^\+?[1-9]\d{9,14}$/, // Accepts + and 10-15 digits (E.164), matching PhoneInput format
+        "Enter a valid phone number with country code"
+      )
+      .required("Phone number is required"),
+    address: Yup.string()
+      .min(10, "Address must be at least 10 characters")
+      .max(500, "Address must be at most 500 characters")
+      .required("Address is required"),
+    password: Yup.string()
+      .min(8, "Password must be at least 8 characters long")
+      .matches(/[a-z]/, "Password must contain at least one lowercase letter")
+      .matches(/[A-Z]/, "Password must contain at least one uppercase letter")
+      .matches(/\d/, "Password must contain at least one number")
+      .matches(
+        /[@$!%*?&]/,
+        "Password must contain at least one special character (@$!%*?&)"
       )
       .required("Password is required"),
     confirmPassword: Yup.string()
       .oneOf([Yup.ref("password"), null], "Passwords must match")
-      .required(),
+      .required("Confirm your password"),
     acceptTerms: Yup.boolean().oneOf([true], "You must accept the terms"),
   });
 
@@ -45,11 +67,12 @@ const Register = () => {
     setIsLoading(true);
     try {
       const userData = {
-        name: values.name,
-        email: values.email,
-        phone: values.phone,
-        address: values.address,
+        name: values.name.trim(),
+        email: values.email.trim(),
+        phone: `+${values.phone.trim().replace(/^(\+)?/, "")}`, // ensures leading +
+        address: values.address.trim(),
         password: values.password,
+        acceptTerms: values.acceptTerms,
       };
       const success = await register(userData);
       if (success) navigate("/");
@@ -72,6 +95,7 @@ const Register = () => {
     >
       <div className="container">
         <div className="row">
+          {/* Left Panel – unchanged */}
           <div className="col-md-4">
             <div
               className="p-4 text-white rounded shadow position-sticky"
@@ -110,6 +134,7 @@ const Register = () => {
             </div>
           </div>
 
+          {/* Right Form */}
           <div className="col-md-8">
             <div className="card card-custom shadow p-4 bg-white">
               <div
@@ -127,8 +152,15 @@ const Register = () => {
                   validationSchema={validationSchema}
                   onSubmit={handleSubmit}
                 >
-                  {({ isSubmitting, errors, touched }) => (
+                  {({
+                    isSubmitting,
+                    errors,
+                    touched,
+                    values,
+                    setFieldValue,
+                  }) => (
                     <Form>
+                      {/* Full Name */}
                       <div className="mb-3">
                         <label className="form-label fw-bold">
                           <i className="fas fa-user me-2"></i>Full Name
@@ -146,6 +178,8 @@ const Register = () => {
                           className="invalid-feedback"
                         />
                       </div>
+
+                      {/* Email */}
                       <div className="mb-3">
                         <label className="form-label fw-bold">
                           <i className="fas fa-envelope me-2"></i>Email
@@ -156,6 +190,7 @@ const Register = () => {
                           className={`form-control ${
                             errors.email && touched.email ? "is-invalid" : ""
                           }`}
+                          autoComplete="off"
                         />
                         <ErrorMessage
                           name="email"
@@ -163,23 +198,41 @@ const Register = () => {
                           className="invalid-feedback"
                         />
                       </div>
+
+                      {/* Phone (with automatic country code and formatting) */}
                       <div className="mb-3">
                         <label className="form-label fw-bold">
                           <i className="fas fa-phone me-2"></i>Phone
                         </label>
-                        <Field
-                          type="tel"
-                          name="phone"
-                          className={`form-control ${
-                            errors.phone && touched.phone ? "is-invalid" : ""
-                          }`}
+                        <PhoneInput
+                          country={"in"} // Default to India, change as needed
+                          value={values.phone}
+                          onChange={(phone) => setFieldValue("phone", phone)}
+                          inputProps={{
+                            name: "phone",
+                            required: true,
+                            className:
+                              errors.phone && touched.phone
+                                ? "is-invalid form-control"
+                                : "form-control",
+                          }}
+                          enableSearch={true}
+                          containerClass="w-100"
+                          inputClass="w-100"
+                          buttonClass=""
+                          dropdownClass=""
                         />
                         <ErrorMessage
                           name="phone"
                           component="div"
                           className="invalid-feedback"
                         />
+                        <small className="text-muted">
+                          Select your country and enter your phone number
+                        </small>
                       </div>
+
+                      {/* Address */}
                       <div className="mb-3">
                         <label className="form-label fw-bold">
                           <i className="fas fa-map-marker-alt me-2"></i>Address
@@ -200,6 +253,8 @@ const Register = () => {
                           className="invalid-feedback"
                         />
                       </div>
+
+                      {/* Password and Confirm Password */}
                       <div className="row mb-3">
                         <div className="col-md-6">
                           <label className="form-label fw-bold">
@@ -277,11 +332,12 @@ const Register = () => {
                           <ul className="mb-0 mt-1">
                             <li>At least 8 characters</li>
                             <li>1 uppercase, 1 lowercase, 1 number</li>
-                            <li>1 special character (@$!%*?&)</li>{" "}
+                            <li>1 special character (@$!%*?&amp;)</li>
                           </ul>
                         </small>
                       </div>
 
+                      {/* Accept Terms */}
                       <div className="mb-3 form-check">
                         <Field
                           type="checkbox"
@@ -323,6 +379,7 @@ const Register = () => {
                       </div>
                       <div className="text-center text-muted mb-3">or</div>
 
+                      {/* Google signup */}
                       <div className="d-grid gap-2 mb-3">
                         <button
                           type="button"
@@ -336,7 +393,6 @@ const Register = () => {
                           Sign up with Google
                         </button>
                       </div>
-
                       <div className="text-center">
                         <p className="mb-0">
                           Already have an account?{" "}

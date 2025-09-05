@@ -41,16 +41,31 @@ public class RatingController {
 
     @GetMapping("/booking/{bookingId}")
     public ResponseEntity<List<RatingResponseDTO>> getRatingsByBooking(@PathVariable Long bookingId) {
-        System.out.println("🎯 Controller: Getting ratings for booking ID: " + bookingId);
+        System.out.println("Controller: Getting ratings for booking ID: " + bookingId);
         
         try {
             List<RatingResponseDTO> ratings = ratingService.getRatingsByBookingId(bookingId);
             return ResponseEntity.ok(ratings);
         } catch (ApiException e) {
-            System.err.println("❌ Error in rating controller: " + e.getMessage());
+            System.err.println("Error in rating controller: " + e.getMessage());
             throw e; // Let global exception handler deal with it
         }
     }
+    
+    @GetMapping("/drone/{droneId}")
+    public ResponseEntity<List<RatingResponseDTO>> getRatingsByDrone(@PathVariable Long droneId) {
+        System.out.println("Controller: Getting ratings for drone ID: " + droneId);
+        
+        try {
+            List<RatingResponseDTO> ratings = ratingService.getRatingsByDroneId(droneId);
+            return ResponseEntity.ok(ratings);
+        } catch (ApiException e) {
+            System.err.println(" Error in rating controller: " + e.getMessage());
+            throw e; // Let global exception handler deal with it
+        }
+    }
+
+    
     
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteRating(@PathVariable Long id) {

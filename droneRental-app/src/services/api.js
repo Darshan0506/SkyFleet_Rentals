@@ -171,7 +171,7 @@ export const ratingAPI = {
   getAll: () => api.get("/api/ratings"),
 
   // Get ratings for a drone
-  getByDrone: (droneId) => api.get(`/api/drones/ratings/${droneId}`),
+  getByDrone: (droneId) => api.get(`/api/ratings/drone/${droneId}`),
 
   // Get ratings for a booking
   getByBooking: (bookingId) => api.get(`/api/ratings/booking/${bookingId}`),

@@ -1,12 +1,12 @@
-import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
-import { useAuth } from '../../context/AuthContext';
-import { adminAPI, userAPI, droneAPI, bookingAPI } from '../../services/api';
-import { toast } from 'react-toastify';
-import UserModal from './UserModal';
-import DroneModal from './DroneModal';
-import BookingModal from './BookingModal';
-import PenaltyRatingRevenueTabs from './PenaltyRatingRevenueTabs';
+import React, { useState, useEffect } from "react";
+import { Link } from "react-router-dom";
+import { useAuth } from "../../context/AuthContext";
+import { adminAPI, userAPI, droneAPI, bookingAPI } from "../../services/api";
+import { toast } from "react-toastify";
+import UserModal from "./UserModal";
+import DroneModal from "./DroneModal";
+import BookingModal from "./BookingModal";
+import PenaltyRatingRevenueTabs from "./PenaltyRatingRevenueTabs";
 
 const AdminDashboard = () => {
   const { user } = useAuth();
@@ -15,7 +15,7 @@ const AdminDashboard = () => {
   const [users, setUsers] = useState([]);
   const [drones, setDrones] = useState([]);
   const [bookings, setBookings] = useState([]);
-  const [activeTab, setActiveTab] = useState('overview');
+  const [activeTab, setActiveTab] = useState("overview");
   const [showUserModal, setShowUserModal] = useState(false);
   const [editingUser, setEditingUser] = useState(null);
   const [userList, setUserList] = useState([]);
@@ -28,13 +28,13 @@ const AdminDashboard = () => {
   const [selectedBooking, setSelectedBooking] = useState(null);
   const [bookingList, setBookingList] = useState([]);
   const [bookingLoading, setBookingLoading] = useState(false);
-  
+
   // ✅ Added state for selected booking for penalties/ratings tabs
   const [selectedBookingForTabs, setSelectedBookingForTabs] = useState(null);
 
   useEffect(() => {
-    if (user?.role !== 'ADMIN') {
-      toast.error('Access denied. Admin privileges required.');
+    if (user?.role !== "ADMIN") {
+      toast.error("Access denied. Admin privileges required.");
       return;
     }
     fetchDashboardData();
@@ -43,49 +43,102 @@ const AdminDashboard = () => {
   const fetchDashboardData = async () => {
     try {
       setLoading(true);
-      
+
       // Fetch dashboard stats
       const statsResponse = await adminAPI.getDashboardStats();
       setStats(statsResponse.data);
-      
+
       // Fetch users
       const usersResponse = await userAPI.getAll();
       setUsers(usersResponse.data);
-      
+
       // Fetch drones
       const dronesResponse = await droneAPI.getAll();
       setDrones(dronesResponse.data);
-      
+
       // Fetch bookings
       const bookingsResponse = await bookingAPI.getAllAdmin();
       setBookings(bookingsResponse.data);
-      
     } catch (error) {
-      console.error('Error fetching dashboard data:', error);
+      console.error("Error fetching dashboard data:", error);
       // Use mock data for demo
       setStats({
         totalUsers: 150,
         totalDrones: 25,
         totalBookings: 320,
-        totalRevenue: 12500.00,
+        totalRevenue: 12500.0,
         activeBookings: 45,
         pendingBookings: 12,
-        completedBookings: 263
+        completedBookings: 263,
       });
       setUsers([
-        { id: 1, name: 'John Doe', email: 'john@example.com', role: 'user', phone: '+1234567890' },
-        { id: 2, name: 'Jane Smith', email: 'jane@example.com', role: 'user', phone: '+1234567891' },
-        { id: 3, name: 'Admin User', email: 'admin@skyfleet.com', role: 'admin', phone: '+1234567892' }
+        {
+          id: 1,
+          name: "John Doe",
+          email: "john@example.com",
+          role: "user",
+          phone: "+1234567890",
+        },
+        {
+          id: 2,
+          name: "Jane Smith",
+          email: "jane@example.com",
+          role: "user",
+          phone: "+1234567891",
+        },
+        {
+          id: 3,
+          name: "Admin User",
+          email: "admin@skyfleet.com",
+          role: "admin",
+          phone: "+1234567892",
+        },
       ]);
       setDrones([
-        { id: 1, model: 'Mavic 3 Pro', brand: 'DJI', status: 'available', pricePerHour: 25.0 },
-        { id: 2, model: 'Air 2S', brand: 'DJI', status: 'booked', pricePerHour: 18.0 },
-        { id: 3, model: 'EVO II', brand: 'Autel', status: 'maintenance', pricePerHour: 22.0 }
+        {
+          id: 1,
+          model: "Mavic 3 Pro",
+          brand: "DJI",
+          status: "available",
+          pricePerHour: 25.0,
+        },
+        {
+          id: 2,
+          model: "Air 2S",
+          brand: "DJI",
+          status: "booked",
+          pricePerHour: 18.0,
+        },
+        {
+          id: 3,
+          model: "EVO II",
+          brand: "Autel",
+          status: "maintenance",
+          pricePerHour: 22.0,
+        },
       ]);
       setBookings([
-        { id: 1, user: { name: 'John Doe' }, drone: { model: 'Mavic 3 Pro' }, status: 'confirmed', totalAmount: 75.0 },
-        { id: 2, user: { name: 'Jane Smith' }, drone: { model: 'Air 2S' }, status: 'in-progress', totalAmount: 54.0 },
-        { id: 3, user: { name: 'Bob Wilson' }, drone: { model: 'EVO II' }, status: 'completed', totalAmount: 88.0 }
+        {
+          id: 1,
+          user: { name: "John Doe" },
+          drone: { model: "Mavic 3 Pro" },
+          status: "confirmed",
+          totalAmount: 75.0,
+        },
+        {
+          id: 2,
+          user: { name: "Jane Smith" },
+          drone: { model: "Air 2S" },
+          status: "in-progress",
+          totalAmount: 54.0,
+        },
+        {
+          id: 3,
+          user: { name: "Bob Wilson" },
+          drone: { model: "EVO II" },
+          status: "completed",
+          totalAmount: 88.0,
+        },
       ]);
     } finally {
       setLoading(false);
@@ -95,24 +148,27 @@ const AdminDashboard = () => {
   const handleStatusUpdate = async (bookingId, newStatus) => {
     try {
       await adminAPI.updateBookingStatus(bookingId, newStatus);
-      toast.success('Booking status updated successfully');
+      toast.success("Booking status updated successfully");
       fetchDashboardData();
     } catch (error) {
-      console.error('Error updating booking status:', error);
-      toast.error('Failed to update booking status');
+      console.error("Error updating booking status:", error);
+      toast.error("Failed to update booking status");
     }
   };
 
   const getStatusBadge = (status) => {
     const statusConfig = {
-      'confirmed': { class: 'bg-success', icon: 'fa-check' },
-      'in-progress': { class: 'bg-primary', icon: 'fa-play' },
-      'completed': { class: 'bg-info', icon: 'fa-check-double' },
-      'cancelled': { class: 'bg-danger', icon: 'fa-times' }
+      confirmed: { class: "bg-success", icon: "fa-check" },
+      "in-progress": { class: "bg-primary", icon: "fa-play" },
+      completed: { class: "bg-info", icon: "fa-check-double" },
+      cancelled: { class: "bg-danger", icon: "fa-times" },
     };
-    
-    const config = statusConfig[status] || { class: 'bg-secondary', icon: 'fa-question' };
-    
+
+    const config = statusConfig[status] || {
+      class: "bg-secondary",
+      icon: "fa-question",
+    };
+
     return (
       <span className={`badge ${config.class}`}>
         <i className={`fas ${config.icon} me-1`}></i>
@@ -123,13 +179,16 @@ const AdminDashboard = () => {
 
   const getDroneStatusBadge = (status) => {
     const statusConfig = {
-      'available': { class: 'bg-success', icon: 'fa-check' },
-      'booked': { class: 'bg-warning', icon: 'fa-clock' },
-      'maintenance': { class: 'bg-danger', icon: 'fa-tools' }
+      available: { class: "bg-success", icon: "fa-check" },
+      booked: { class: "bg-warning", icon: "fa-clock" },
+      maintenance: { class: "bg-danger", icon: "fa-tools" },
     };
-    
-    const config = statusConfig[status] || { class: 'bg-secondary', icon: 'fa-question' };
-    
+
+    const config = statusConfig[status] || {
+      class: "bg-secondary",
+      icon: "fa-question",
+    };
+
     return (
       <span className={`badge ${config.class}`}>
         <i className={`fas ${config.icon} me-1`}></i>
@@ -144,7 +203,7 @@ const AdminDashboard = () => {
       const res = await userAPI.getAll();
       setUserList(res.data);
     } catch (err) {
-      toast.error('Failed to fetch users');
+      toast.error("Failed to fetch users");
     } finally {
       setUserLoading(false);
     }
@@ -154,38 +213,38 @@ const AdminDashboard = () => {
     setEditingUser(null);
     setShowUserModal(true);
   };
-  
+
   const handleEditUser = (user) => {
     setEditingUser(user);
     setShowUserModal(true);
   };
-  
+
   const handleDeleteUser = async (user) => {
     if (window.confirm(`Delete user ${user.name}?`)) {
       try {
         await userAPI.delete(user.id);
-        toast.success('User deleted');
+        toast.success("User deleted");
         fetchUsers();
       } catch (err) {
-        toast.error('Failed to delete user');
+        toast.error("Failed to delete user");
       }
     }
   };
-  
+
   const handleSaveUser = async (form) => {
     try {
       if (editingUser) {
         // Edit
         await userAPI.updateProfile({ ...editingUser, ...form });
-        toast.success('User updated');
+        toast.success("User updated");
       } else {
         // Add
         await userAPI.create(form);
-        toast.success('User added');
+        toast.success("User added");
       }
       fetchUsers();
     } catch (err) {
-      toast.error('Failed to save user');
+      toast.error("Failed to save user");
     }
   };
 
@@ -199,7 +258,7 @@ const AdminDashboard = () => {
       const res = await droneAPI.getAll();
       setDroneList(res.data);
     } catch (err) {
-      toast.error('Failed to fetch drones');
+      toast.error("Failed to fetch drones");
     } finally {
       setDroneLoading(false);
     }
@@ -209,38 +268,38 @@ const AdminDashboard = () => {
     setEditingDrone(null);
     setShowDroneModal(true);
   };
-  
+
   const handleEditDrone = (drone) => {
     setEditingDrone(drone);
     setShowDroneModal(true);
   };
-  
+
   const handleDeleteDrone = async (drone) => {
     if (window.confirm(`Delete drone ${drone.model}?`)) {
       try {
         await droneAPI.delete(drone.id);
-        toast.success('Drone deleted');
+        toast.success("Drone deleted");
         fetchDrones();
       } catch (err) {
-        toast.error('Failed to delete drone');
+        toast.error("Failed to delete drone");
       }
     }
   };
-  
+
   const handleSaveDrone = async (form) => {
     try {
       if (editingDrone) {
         // Edit
         await droneAPI.update(editingDrone.id, form);
-        toast.success('Drone updated');
+        toast.success("Drone updated");
       } else {
         // Add
         await droneAPI.create(form);
-        toast.success('Drone added');
+        toast.success("Drone added");
       }
       fetchDrones();
     } catch (err) {
-      toast.error('Failed to save drone');
+      toast.error("Failed to save drone");
     }
   };
 
@@ -254,7 +313,7 @@ const AdminDashboard = () => {
       const res = await bookingAPI.getAllAdmin();
       setBookingList(res.data);
     } catch (err) {
-      toast.error('Failed to fetch bookings');
+      toast.error("Failed to fetch bookings");
     } finally {
       setBookingLoading(false);
     }
@@ -264,26 +323,29 @@ const AdminDashboard = () => {
     setSelectedBooking(booking);
     setShowBookingModal(true);
   };
-  
+
   const handleDeleteBooking = async (booking) => {
     if (window.confirm(`Delete booking #${booking.id}?`)) {
       try {
         await bookingAPI.delete(booking.id);
-        toast.success('Booking deleted');
+        toast.success("Booking deleted");
         fetchBookings();
       } catch (err) {
-        toast.error('Failed to delete booking');
+        toast.error("Failed to delete booking");
       }
     }
   };
-  
+
   const handleStatusChange = async (newStatus) => {
     try {
-      await bookingAPI.update(selectedBooking.id, { ...selectedBooking, status: newStatus });
-      toast.success('Booking status updated');
+      await bookingAPI.update(selectedBooking.id, {
+        ...selectedBooking,
+        status: newStatus,
+      });
+      toast.success("Booking status updated");
       fetchBookings();
     } catch (err) {
-      toast.error('Failed to update status');
+      toast.error("Failed to update status");
     }
   };
 
@@ -360,7 +422,9 @@ const AdminDashboard = () => {
             <div className="card card-custom text-center">
               <div className="card-body">
                 <i className="fas fa-dollar-sign fa-2x text-warning mb-3"></i>
-                <h3 className="fw-bold">${(stats.totalRevenue || 0).toFixed(2)}</h3>
+                <h3 className="fw-bold">
+                  ₹{(stats.totalRevenue || 0).toFixed(2)}
+                </h3>
                 <p className="text-muted mb-0">Total Revenue</p>
               </div>
             </div>
@@ -373,8 +437,10 @@ const AdminDashboard = () => {
             <ul className="nav nav-tabs" id="adminTabs" role="tablist">
               <li className="nav-item" role="presentation">
                 <button
-                  className={`nav-link ${activeTab === 'overview' ? 'active' : ''}`}
-                  onClick={() => setActiveTab('overview')}
+                  className={`nav-link ${
+                    activeTab === "overview" ? "active" : ""
+                  }`}
+                  onClick={() => setActiveTab("overview")}
                 >
                   <i className="fas fa-chart-bar me-2"></i>
                   Overview
@@ -382,8 +448,10 @@ const AdminDashboard = () => {
               </li>
               <li className="nav-item" role="presentation">
                 <button
-                  className={`nav-link ${activeTab === 'users' ? 'active' : ''}`}
-                  onClick={() => setActiveTab('users')}
+                  className={`nav-link ${
+                    activeTab === "users" ? "active" : ""
+                  }`}
+                  onClick={() => setActiveTab("users")}
                 >
                   <i className="fas fa-users me-2"></i>
                   Users
@@ -391,8 +459,10 @@ const AdminDashboard = () => {
               </li>
               <li className="nav-item" role="presentation">
                 <button
-                  className={`nav-link ${activeTab === 'drones' ? 'active' : ''}`}
-                  onClick={() => setActiveTab('drones')}
+                  className={`nav-link ${
+                    activeTab === "drones" ? "active" : ""
+                  }`}
+                  onClick={() => setActiveTab("drones")}
                 >
                   <i className="fas fa-drone me-2"></i>
                   Drones
@@ -400,8 +470,10 @@ const AdminDashboard = () => {
               </li>
               <li className="nav-item" role="presentation">
                 <button
-                  className={`nav-link ${activeTab === 'bookings' ? 'active' : ''}`}
-                  onClick={() => setActiveTab('bookings')}
+                  className={`nav-link ${
+                    activeTab === "bookings" ? "active" : ""
+                  }`}
+                  onClick={() => setActiveTab("bookings")}
                 >
                   <i className="fas fa-calendar-check me-2"></i>
                   Bookings
@@ -414,7 +486,7 @@ const AdminDashboard = () => {
         {/* Tab Content */}
         <div className="tab-content">
           {/* Overview Tab */}
-          {activeTab === 'overview' && (
+          {activeTab === "overview" && (
             <div className="row">
               <div className="col-lg-8">
                 <div className="card card-custom mb-4">
@@ -437,19 +509,31 @@ const AdminDashboard = () => {
                         </thead>
                         <tbody>
                           <tr>
-                            <td><span className="badge bg-success">New Booking</span></td>
+                            <td>
+                              <span className="badge bg-success">
+                                New Booking
+                              </span>
+                            </td>
                             <td>John Doe</td>
                             <td>Booked Mavic 3 Pro for 3 hours</td>
                             <td>2 hours ago</td>
                           </tr>
                           <tr>
-                            <td><span className="badge bg-info">User Registration</span></td>
+                            <td>
+                              <span className="badge bg-info">
+                                User Registration
+                              </span>
+                            </td>
                             <td>Jane Smith</td>
                             <td>New user account created</td>
                             <td>4 hours ago</td>
                           </tr>
                           <tr>
-                            <td><span className="badge bg-warning">Drone Maintenance</span></td>
+                            <td>
+                              <span className="badge bg-warning">
+                                Drone Maintenance
+                              </span>
+                            </td>
                             <td>System</td>
                             <td>EVO II marked for maintenance</td>
                             <td>6 hours ago</td>
@@ -470,7 +554,10 @@ const AdminDashboard = () => {
                   </div>
                   <div className="card-body">
                     <div className="d-grid gap-2">
-                      <Link to="/admin/users/new" className="btn btn-primary-custom">
+                      <Link
+                        to="/admin/users/new"
+                        className="btn btn-primary-custom"
+                      >
                         <i className="fas fa-user-plus me-2"></i>
                         Add New User
                       </Link>
@@ -494,7 +581,7 @@ const AdminDashboard = () => {
           )}
 
           {/* Users Tab */}
-          {activeTab === 'users' && (
+          {activeTab === "users" && (
             <div className="tab-pane active">
               <div className="d-flex justify-content-between align-items-center mb-3">
                 <h4>Users</h4>
@@ -523,10 +610,16 @@ const AdminDashboard = () => {
                         <td>{user.phone}</td>
                         <td>{user.role}</td>
                         <td>
-                          <button className="btn btn-sm btn-info me-2" onClick={() => handleEditUser(user)}>
+                          <button
+                            className="btn btn-sm btn-info me-2"
+                            onClick={() => handleEditUser(user)}
+                          >
                             <i className="fas fa-edit"></i>
                           </button>
-                          <button className="btn btn-sm btn-danger" onClick={() => handleDeleteUser(user)}>
+                          <button
+                            className="btn btn-sm btn-danger"
+                            onClick={() => handleDeleteUser(user)}
+                          >
                             <i className="fas fa-trash"></i>
                           </button>
                         </td>
@@ -545,7 +638,7 @@ const AdminDashboard = () => {
           )}
 
           {/* Drones Tab */}
-          {activeTab === 'drones' && (
+          {activeTab === "drones" && (
             <div className="tab-pane active">
               <div className="d-flex justify-content-between align-items-center mb-3">
                 <h4>Drones</h4>
@@ -578,10 +671,16 @@ const AdminDashboard = () => {
                         <td>{drone.batteryLife} min</td>
                         <td>{drone.location}</td>
                         <td>
-                          <button className="btn btn-sm btn-info me-2" onClick={() => handleEditDrone(drone)}>
+                          <button
+                            className="btn btn-sm btn-info me-2"
+                            onClick={() => handleEditDrone(drone)}
+                          >
                             <i className="fas fa-edit"></i>
                           </button>
-                          <button className="btn btn-sm btn-danger" onClick={() => handleDeleteDrone(drone)}>
+                          <button
+                            className="btn btn-sm btn-danger"
+                            onClick={() => handleDeleteDrone(drone)}
+                          >
                             <i className="fas fa-trash"></i>
                           </button>
                         </td>
@@ -600,7 +699,7 @@ const AdminDashboard = () => {
           )}
 
           {/* Bookings Tab - ✅ Updated with selection functionality */}
-          {activeTab === 'bookings' && (
+          {activeTab === "bookings" && (
             <div className="tab-pane active">
               <div className="d-flex justify-content-between align-items-center mb-3">
                 <h4>Bookings</h4>
@@ -630,9 +729,13 @@ const AdminDashboard = () => {
                   </thead>
                   <tbody>
                     {bookingList.map((booking) => (
-                      <tr 
+                      <tr
                         key={booking.id}
-                        className={selectedBookingForTabs === booking.id ? 'table-active' : ''}
+                        className={
+                          selectedBookingForTabs === booking.id
+                            ? "table-active"
+                            : ""
+                        }
                       >
                         <td>{booking.id}</td>
                         <td>{booking.user?.name}</td>
@@ -641,27 +744,35 @@ const AdminDashboard = () => {
                         <td>{new Date(booking.startTime).toLocaleString()}</td>
                         <td>{new Date(booking.endTime).toLocaleString()}</td>
                         <td>
-                          <button 
-                            className="btn btn-sm btn-info me-2" 
+                          <button
+                            className="btn btn-sm btn-info me-2"
                             onClick={() => handleViewBooking(booking)}
                             title="View Details"
                           >
                             <i className="fas fa-eye"></i>
                           </button>
                           {/* ✅ Added button to select booking for analysis */}
-                          <button 
+                          <button
                             className={`btn btn-sm me-2 ${
-                              selectedBookingForTabs === booking.id ? 'btn-success' : 'btn-warning'
+                              selectedBookingForTabs === booking.id
+                                ? "btn-success"
+                                : "btn-warning"
                             }`}
-                            onClick={() => handleSelectBookingForAnalysis(booking)}
+                            onClick={() =>
+                              handleSelectBookingForAnalysis(booking)
+                            }
                             title="Analyze Penalties & Ratings"
                           >
-                            <i className={`fas ${
-                              selectedBookingForTabs === booking.id ? 'fa-check' : 'fa-chart-line'
-                            }`}></i>
+                            <i
+                              className={`fas ${
+                                selectedBookingForTabs === booking.id
+                                  ? "fa-check"
+                                  : "fa-chart-line"
+                              }`}
+                            ></i>
                           </button>
-                          <button 
-                            className="btn btn-sm btn-danger" 
+                          <button
+                            className="btn btn-sm btn-danger"
                             onClick={() => handleDeleteBooking(booking)}
                             title="Delete Booking"
                           >
@@ -687,7 +798,7 @@ const AdminDashboard = () => {
                         Penalties, ratings, and revenue data will be shown below
                       </small>
                     </div>
-                    <button 
+                    <button
                       className="btn btn-sm btn-outline-secondary"
                       onClick={() => setSelectedBookingForTabs(null)}
                     >
@@ -727,7 +838,8 @@ const AdminDashboard = () => {
           <div className="mt-4">
             <div className="alert alert-info">
               <i className="fas fa-info-circle me-2"></i>
-              <strong>Select a booking</strong> from the Bookings tab to view detailed penalties, ratings, and revenue analysis.
+              <strong>Select a booking</strong> from the Bookings tab to view
+              detailed penalties, ratings, and revenue analysis.
             </div>
           </div>
         )}

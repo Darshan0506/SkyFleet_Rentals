@@ -18,6 +18,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 @Transactional
@@ -86,4 +87,32 @@ public class RatingServiceImpl implements RatingService {
     public void deleteRating(Long id) {
         ratingRepository.deleteById(id);
     }
+
+    @Override
+    public List<RatingResponseDTO> getRatingsByDroneId(Long droneId) {
+        System.out.println("Service: Getting ratings for drone ID: " + droneId);
+        
+        // Check if drone exists
+        if (!droneRepository.existsById(droneId)) {
+            throw new ApiException("Drone with ID " + droneId + " not found");
+        }
+        
+        // Get all ratings for the specified drone
+        List<Rating> ratings = ratingRepository.findByDroneId(droneId);
+        
+        System.out.println("Found " + ratings.size() + " ratings for drone " + droneId);
+        
+        return ratings.stream().map(rating -> {
+            RatingResponseDTO response = modelMapper.map(rating, RatingResponseDTO.class);
+            
+            // Set the userName and droneModel manually
+            response.setUserName(rating.getUser().getName());
+            response.setDroneModel(rating.getDrone().getModel());
+            
+            System.out.println("Mapped rating: " + rating.getId() + " with comment: " + rating.getComment());
+            
+            return response;
+        }).collect(Collectors.toList());
+    }
+
 }

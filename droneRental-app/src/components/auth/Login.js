@@ -9,6 +9,7 @@ const Login = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const [isLoading, setIsLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
 
   const from = location.state?.from?.pathname || "/";
 
@@ -148,51 +149,50 @@ const Login = () => {
                         >
                           <i className="fas fa-lock me-2"></i>Password
                         </label>
-                        <Field
-                          type="password"
-                          id="password"
-                          name="password"
-                          placeholder="Enter your password"
-                          className={`form-control ${
-                            errors.password && touched.password
-                              ? "is-invalid"
-                              : ""
-                          }`}
-                        />
-                        <ErrorMessage
-                          name="password"
-                          component="div"
-                          className="invalid-feedback"
-                        />
-                      </div>
-
-                      {/* Remember + Forgot */}
-                      <div className="row mb-3">
-                        <div className="col-6">
-                          <div className="form-check">
-                            <Field
-                              type="checkbox"
-                              id="rememberMe"
-                              name="rememberMe"
-                              className="form-check-input"
+                        <div className="d-flex align-items-center">
+                          <div className="flex-grow-1 me-3">
+                            <div className="input-group">
+                              <Field
+                                type={showPassword ? "text" : "password"}
+                                id="password"
+                                name="password"
+                                placeholder="Enter your password"
+                                className={`form-control ${
+                                  errors.password && touched.password
+                                    ? "is-invalid"
+                                    : ""
+                                }`}
+                              />
+                              <button
+                                type="button"
+                                className="btn btn-outline-secondary"
+                                onClick={() => setShowPassword(!showPassword)}
+                                tabIndex={-1}
+                              >
+                                <i
+                                  className={`fas ${
+                                    showPassword ? "fa-eye-slash" : "fa-eye"
+                                  }`}
+                                ></i>
+                              </button>
+                            </div>
+                            <ErrorMessage
+                              name="password"
+                              component="div"
+                              className="invalid-feedback"
                             />
-                            <label
-                              className="form-check-label"
-                              htmlFor="rememberMe"
+                          </div>
+                          <div className="text-end">
+                            <Link
+                              to="/forgot-password"
+                              className="text-decoration-none"
                             >
-                              Remember me
-                            </label>
+                              Forgot Password?
+                            </Link>
                           </div>
                         </div>
-                        <div className="col-6 text-end">
-                          <Link
-                            to="/forgot-password"
-                            className="text-decoration-none"
-                          >
-                            Forgot Password?
-                          </Link>
-                        </div>
                       </div>
+
 
                       {/* Submit */}
                       <div className="d-grid mb-3">

@@ -1,6 +1,7 @@
 package com.skyfleet.rentals.service;
 
 import com.skyfleet.rentals.custom_exceptions.ApiException;
+import com.skyfleet.rentals.custom_exceptions.ResourceNotFoundException;
 import com.skyfleet.rentals.dto.DroneRequestDTO;
 import com.skyfleet.rentals.dto.DroneResponseDTO;
 import com.skyfleet.rentals.entity.Drone;
@@ -13,6 +14,7 @@ import org.modelmapper.ModelMapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 @Service
@@ -59,4 +61,29 @@ public class DroneServiceImpl implements DroneService {
     	
        
     }
+
+	@Override
+	public DroneResponseDTO updateDrone(Long id, DroneRequestDTO drone) {
+		//checking if drone exists, else throwing custom exception
+		Drone existingDrone = droneRepository.findById(id)
+				.orElseThrow(()->new ResourceNotFoundException("Drone not found with this id"+id));
+		
+		//mapping the request dto(updated drone details) with already existing drone
+		modelMapper.map(drone, existingDrone);
+		
+		//ensuring the id doesn't change during mapping
+		existingDrone.setId(id);
+		
+		// Handle the BigDecimal conversion for pricePerHour 
+	    // (since DTO uses Double and Entity uses BigDecimal)
+	    if (drone.getPricePerHour() != null) {
+	        existingDrone.setPricePerHour(BigDecimal.valueOf(drone.getPricePerHour()));
+	    }
+	    
+	    //storing and saving the updated drone
+	    Drone updatedDrone = droneRepository.save(existingDrone);
+	    
+		//returning the drone to controller
+		return modelMapper.map(updatedDrone, DroneResponseDTO.class);
+	}
 }

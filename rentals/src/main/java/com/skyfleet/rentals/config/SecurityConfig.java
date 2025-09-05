@@ -72,7 +72,7 @@ this.oauth2SuccessHandler = oauth2SuccessHandler;
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
-            .cors(withDefaults()) // ✅ Enable CORS in Spring Security
+            .cors(withDefaults()) //Enable CORS in Spring Security
             .csrf(csrf -> csrf.disable())
             .authorizeHttpRequests(auth -> auth
                 // Public endpoints
@@ -111,7 +111,7 @@ this.oauth2SuccessHandler = oauth2SuccessHandler;
 
     }
 
-    // ✅ CORS configuration for React frontend
+    // CORS configuration for React frontend
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();

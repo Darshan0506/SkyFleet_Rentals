@@ -19,7 +19,6 @@ public class DataInitializer implements CommandLineRunner {
 
     private UserRepository userRepository;
     private PasswordEncoder passwordEncoder;
-    
     private UndertakingRepository undertakingRepository;
 
     @Override

@@ -45,23 +45,23 @@ const DroneDetail = () => {
   const fetchRatings = async () => {
     try {
       const response = await ratingAPI.getByDrone(id);
-      setRatings(response.data);
+      setRatings(response.data || []); //Fallback to empty array
     } catch (error) {
       console.error("Error fetching ratings:", error);
-      // Use mock data for demo
+      // ✅ Updated mock data to match RatingResponseDTO structure
       setRatings([
         {
           id: 1,
-          rating: 5,
+          rating: 'FIVE',
           comment: "Excellent drone, great battery life and camera quality!",
-          user: { name: "John Doe" },
+          userName: "John Doe", //Changed from user.name to userName
           createdAt: "2024-03-15",
         },
         {
           id: 2,
-          rating: 4,
+          rating: 'FOUR',
           comment: "Very good drone, easy to fly and stable.",
-          user: { name: "Jane Smith" },
+          userName: "Jane Smith", //Changed from user.name to userName
           createdAt: "2024-03-10",
         },
       ]);
@@ -76,10 +76,27 @@ const DroneDetail = () => {
     navigate(`/book/${id}`);
   };
 
+  //Updated to handle RatingValue enum
   const renderStars = (rating) => {
     const stars = [];
+    let ratingValue = 0;
+    
+    // Convert RatingValue enum to number
+    if (typeof rating === 'string') {
+      switch (rating) {
+        case 'ONE': ratingValue = 1; break;
+        case 'TWO': ratingValue = 2; break;
+        case 'THREE': ratingValue = 3; break;
+        case 'FOUR': ratingValue = 4; break;
+        case 'FIVE': ratingValue = 5; break;
+        default: ratingValue = 0;
+      }
+    } else {
+      ratingValue = rating || 0;
+    }
+
     for (let i = 0; i < 5; i++) {
-      if (i < rating) {
+      if (i < ratingValue) {
         stars.push(<i key={i} className="fas fa-star text-warning"></i>);
       } else {
         stars.push(<i key={i} className="far fa-star text-warning"></i>);
@@ -291,10 +308,6 @@ const DroneDetail = () => {
                     View User Guide
                   </a>
                 )}
-                {/* <button className="btn btn-outline-primary">
-                  <i className="fas fa-heart me-2"></i>
-                  Add to Wishlist
-                </button> */}
               </div>
             </div>
           </div>
@@ -333,7 +346,7 @@ const DroneDetail = () => {
                   <div className="col-md-6 col-lg-4 mb-3">
                     <div className="d-flex justify-content-between">
                       <span className="fw-bold">Price per Hour:</span>
-                      <span className="text-muted">${drone.pricePerHour}</span>
+                      <span className="text-muted">₹{drone.pricePerHour}</span>
                     </div>
                   </div>
                   <div className="col-md-6 col-lg-4 mb-3">
@@ -376,24 +389,25 @@ const DroneDetail = () => {
                   </p>
                 ) : (
                   <div className="row">
+                    {/*Updated to use correct DTO structure */}
                     {ratings.map((rating) => (
                       <div key={rating.id} className="col-12 mb-3">
                         <div className="border-bottom pb-3">
                           <div className="d-flex justify-content-between align-items-start mb-2">
                             <div>
-                              <h6 className="mb-1">{rating.user.name}</h6>
+                              <h6 className="mb-1">{rating.userName || 'Anonymous'}</h6>
                               <div className="mb-2">
                                 {renderStars(rating.rating)}
                                 <span className="ms-2 text-muted">
-                                  ({rating.rating}/5)
+                                  ({rating.rating})
                                 </span>
                               </div>
                             </div>
                             <small className="text-muted">
-                              {new Date(rating.createdAt).toLocaleDateString()}
+                              {rating.createdAt ? new Date(rating.createdAt).toLocaleDateString() : 'Recent'}
                             </small>
                           </div>
-                          <p className="mb-0 text-muted">{rating.comment}</p>
+                          <p className="mb-0 text-muted">{rating.comment || 'No comment provided'}</p>
                         </div>
                       </div>
                     ))}
@@ -403,40 +417,6 @@ const DroneDetail = () => {
             </div>
           </div>
         </div>
-
-        {/* Related Drones */}
-        {/* <div className="row mt-5">
-          <div className="col-12">
-            <h3 className="mb-4">Similar Drones</h3>
-            <div className="row">
-            
-              <div className="col-md-4 mb-3">
-                <div className="card card-custom">
-                  <img
-                    src="/assets/img/droneimg1.jpeg"
-                    className="card-img-top"
-                    alt="Related drone"
-                  />
-                  <div className="card-body">
-                    <h5 className="card-title">DJI Air 2S</h5>
-                    <p className="card-text text-muted">
-                      Compact drone perfect for aerial photography
-                    </p>
-                    <div className="d-flex justify-content-between align-items-center">
-                      <span className="fw-bold text-primary">$18/hour</span>
-                      <Link
-                        to="/drones/2"
-                        className="btn btn-primary-custom btn-sm"
-                      >
-                        View Details
-                      </Link>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div> */}
       </div>
     </div>
   );

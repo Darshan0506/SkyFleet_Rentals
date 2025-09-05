@@ -10,4 +10,5 @@ public interface DroneService {
     List<DroneResponseDTO> getAllDrones();
     DroneResponseDTO getDroneById(Long id);
     void deleteDrone(Long id);
+    DroneResponseDTO updateDrone(Long id, DroneRequestDTO drone);
 }

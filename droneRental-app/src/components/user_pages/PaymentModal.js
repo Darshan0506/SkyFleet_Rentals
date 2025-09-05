@@ -43,7 +43,7 @@ const PaymentModal = ({ open, onClose, booking, onPaymentSuccess }) => {
         return;
       }
       const options = {
-        key: "rzp_test_pailMbyRNMgdZC", // fallback
+        key: "rzp_test_wvLCePjTF4eKhQ", // fallback
         amount: order.amountPaid, // in paise
         currency:'INR',
         name: 'SkyFleet Drone Rental',

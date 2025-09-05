@@ -29,6 +29,12 @@ public class DroneController {
     public ResponseEntity<List<DroneResponseDTO>> getAllDrones() {
         return ResponseEntity.ok(droneService.getAllDrones());
     }
+    
+    @PutMapping("/{id}")
+    public ResponseEntity<DroneResponseDTO> updateDrone(@PathVariable Long id, @RequestBody DroneRequestDTO drone){
+    	DroneResponseDTO  updatedDrone = droneService.updateDrone(id, drone);
+    	return ResponseEntity.ok(updatedDrone);
+    }
 
     @GetMapping("getById/{id}")
     public ResponseEntity<DroneResponseDTO> getDroneById(@PathVariable Long id) {
