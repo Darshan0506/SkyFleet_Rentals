@@ -12,7 +12,7 @@ import {jwtDecode} from 'jwt-decode';
 
 const MyBookings = () => {
   const { user } = useAuth();
-  const { bookings, getBookings, deleteBooking } = useBooking();
+  const { bookings, getBookings, deleteBooking, cancelBooking } = useBooking();
   const [loading, setLoading] = useState(true);
   const [selectedStatus, setSelectedStatus] = useState('ALL');
   const [searchTerm, setSearchTerm] = useState('');
@@ -61,10 +61,20 @@ const MyBookings = () => {
     }
   };
 
-  const handleCancelBooking = async (bookingId) => {
-    if (window.confirm('Are you sure you want to cancel this booking?')) {
+  const handleCancelBooking = async (booking) => {
+    const now = new Date();
+    const startTime = new Date(booking.startTime);
+    const hoursUntilStart = (startTime - now) / (1000 * 60 * 60);
+    
+    let confirmMessage = 'Are you sure you want to cancel this booking?';
+    if (hoursUntilStart < 24) {
+      confirmMessage += `\n\n⚠️ Warning: Cancelling within 24 hours of start time will incur a 20% cancellation fee (₹${(booking.totalAmount * 0.20).toFixed(2)}).`;
+    }
+    
+    if (window.confirm(confirmMessage)) {
       try {
-        await deleteBooking(bookingId);
+        const reason = prompt('Please provide a reason for cancellation (optional):') || 'User requested cancellation';
+        await cancelBooking(booking.id, reason);
         toast.success('Booking cancelled successfully');
         fetchBookings();
       } catch (error) {
@@ -411,7 +421,7 @@ const MyBookings = () => {
                             {booking.status === 'CONFIRMED' && (
                               <button
                                 className="btn btn-outline-danger btn-sm"
-                                onClick={() => handleCancelBooking(booking.id)}
+                                onClick={() => handleCancelBooking(booking)}
                               >
                                 <i className="fas fa-times me-1"></i>
                                 Cancel

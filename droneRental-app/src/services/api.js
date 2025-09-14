@@ -84,6 +84,9 @@ export const droneAPI = {
 
   // Get drones by status
   getByStatus: (status) => api.get(`/api/drones/status/${status}`),
+
+  // Get available drones only
+  getAvailable: () => api.get("/api/drones/available"),
 };
 
 // API endpoints for bookings
@@ -109,8 +112,17 @@ export const bookingAPI = {
   // Delete booking
   delete: (id) => api.delete(`/api/bookings/${id}`),
 
+  // Cancel booking with penalty calculation
+  cancel: (id, reason) => api.post(`/api/bookings/${id}/cancel`, { reason }),
+
   // Get bookings by status
   getByStatus: (status) => api.get(`/api/bookings/status/${status}`),
+
+  // Check drone availability for specific time period
+  checkAvailability: (droneId, startTime, endTime) => 
+    api.get(`/api/bookings/availability/${droneId}`, { 
+      params: { startTime, endTime } 
+    }),
 };
 
 // API endpoints for payments

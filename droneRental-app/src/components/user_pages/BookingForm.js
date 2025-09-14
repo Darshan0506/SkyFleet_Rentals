@@ -97,15 +97,16 @@ const BookingForm = () => {
 
         const response = await createBooking(bookingData);
 
-        if (response && response.success) {
+        if (response) {
           toast.success("Booking created successfully!");
           navigate("/my-bookings");
         } else {
-          toast.error(response?.message || "Failed to create booking");
+          toast.error("Failed to create booking");
         }
       } catch (error) {
         console.error("Error creating booking:", error);
-        toast.error("Failed to create booking. Please try again.");
+        const errorMessage = error.response?.data?.message || error.message || "Failed to create booking. Please try again.";
+        toast.error(errorMessage);
       } finally {
         setSubmitting(false);
       }

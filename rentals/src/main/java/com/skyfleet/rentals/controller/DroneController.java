@@ -46,4 +46,9 @@ public class DroneController {
         droneService.deleteDrone(id);
         return ResponseEntity.noContent().build();
     }
+    
+    @GetMapping("/available")
+    public ResponseEntity<List<DroneResponseDTO>> getAvailableDrones() {
+        return ResponseEntity.ok(droneService.getAvailableDrones());
+    }
 }

@@ -86,4 +86,14 @@ public class DroneServiceImpl implements DroneService {
 		//returning the drone to controller
 		return modelMapper.map(updatedDrone, DroneResponseDTO.class);
 	}
+	
+	@Override
+	public List<DroneResponseDTO> getAvailableDrones() {
+		// Get all drones and filter by availability status
+		List<Drone> allDrones = droneRepository.findAll();
+		return allDrones.stream()
+			.filter(drone -> drone.getStatus() == com.skyfleet.rentals.entity.DroneStatus.AVAILABLE)
+			.map(drone -> modelMapper.map(drone, DroneResponseDTO.class))
+			.toList();
+	}
 }

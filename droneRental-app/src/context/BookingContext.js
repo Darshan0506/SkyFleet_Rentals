@@ -1,26 +1,26 @@
-import React, { createContext, useContext, useReducer, useEffect } from 'react';
-import { toast } from 'react-toastify';
-import api from '../services/api';
+import React, { createContext, useContext, useReducer, useEffect } from "react";
+import { toast } from "react-toastify";
+import api from "../services/api";
 
 // Initial state
 const initialState = {
   bookings: [],
   currentBooking: null,
   loading: false,
-  error: null
+  error: null,
 };
 
 // Action types
 const BOOKING_ACTIONS = {
-  SET_LOADING: 'SET_LOADING',
-  GET_BOOKINGS: 'GET_BOOKINGS',
-  GET_BOOKING: 'GET_BOOKING',
-  CREATE_BOOKING: 'CREATE_BOOKING',
-  UPDATE_BOOKING: 'UPDATE_BOOKING',
-  DELETE_BOOKING: 'DELETE_BOOKING',
-  BOOKING_ERROR: 'BOOKING_ERROR',
-  CLEAR_BOOKING: 'CLEAR_BOOKING',
-  CLEAR_ERROR: 'CLEAR_ERROR'
+  SET_LOADING: "SET_LOADING",
+  GET_BOOKINGS: "GET_BOOKINGS",
+  GET_BOOKING: "GET_BOOKING",
+  CREATE_BOOKING: "CREATE_BOOKING",
+  UPDATE_BOOKING: "UPDATE_BOOKING",
+  DELETE_BOOKING: "DELETE_BOOKING",
+  BOOKING_ERROR: "BOOKING_ERROR",
+  CLEAR_BOOKING: "CLEAR_BOOKING",
+  CLEAR_ERROR: "CLEAR_ERROR",
 };
 
 // Reducer function
@@ -29,68 +29,70 @@ const bookingReducer = (state, action) => {
     case BOOKING_ACTIONS.SET_LOADING:
       return {
         ...state,
-        loading: true
+        loading: true,
       };
-    
+
     case BOOKING_ACTIONS.GET_BOOKINGS:
       return {
         ...state,
         bookings: action.payload,
-        loading: false
+        loading: false,
       };
-    
+
     case BOOKING_ACTIONS.GET_BOOKING:
       return {
         ...state,
         currentBooking: action.payload,
-        loading: false
+        loading: false,
       };
-    
+
     case BOOKING_ACTIONS.CREATE_BOOKING:
       return {
         ...state,
         bookings: [action.payload, ...state.bookings],
         currentBooking: action.payload,
-        loading: false
+        loading: false,
       };
-    
+
     case BOOKING_ACTIONS.UPDATE_BOOKING:
       return {
         ...state,
-        bookings: state.bookings.map(booking =>
+        bookings: state.bookings.map((booking) =>
           booking.id === action.payload.id ? action.payload : booking
         ),
         currentBooking: action.payload,
-        loading: false
+        loading: false,
       };
-    
+
     case BOOKING_ACTIONS.DELETE_BOOKING:
       return {
         ...state,
-        bookings: state.bookings.filter(booking => booking.id !== action.payload),
+        bookings: state.bookings.filter(
+          (booking) => booking.id !== action.payload
+        ),
         currentBooking: null,
-        loading: false
+        loading: false,
       };
-    
+
     case BOOKING_ACTIONS.BOOKING_ERROR:
       return {
         ...state,
         error: action.payload,
-        loading: false
+        loading: false,
       };
-    
+
     case BOOKING_ACTIONS.CLEAR_BOOKING:
       return {
         ...state,
-        currentBooking: null
+        currentBooking: null,
       };
-    
+
     case BOOKING_ACTIONS.CLEAR_ERROR:
       return {
         ...state,
-        error: null
+        error: null,
       };
-    
+
     default:
       return state;
   }
@@ -107,21 +109,21 @@ export const BookingProvider = ({ children }) => {
   const getBookings = async () => {
     try {
       dispatch({ type: BOOKING_ACTIONS.SET_LOADING });
-      const response = await api.get('/api/bookings/all/bookings');
+      const response = await api.get("/api/bookings/all/bookings");
       dispatch({
         type: BOOKING_ACTIONS.GET_BOOKINGS,
-        payload: response.data
+        payload: response.data,
       });
     } catch (error) {
-      const message = error.response?.data?.message || 'Failed to fetch bookings';
+      const message =
+        error.response?.data?.message || "Failed to fetch bookings";
       dispatch({
         type: BOOKING_ACTIONS.BOOKING_ERROR,
-        payload: message
+        payload: message,
       });
       toast.error(message);
     }
   };
-  
 
   // Get single booking by ID
   const getBooking = async (id) => {
@@ -130,13 +132,14 @@ export const BookingProvider = ({ children }) => {
       const response = await api.get(`/api/bookings/${id}`);
       dispatch({
         type: BOOKING_ACTIONS.GET_BOOKING,
-        payload: response.data
+        payload: response.data,
       });
     } catch (error) {
-      const message = error.response?.data?.message || 'Failed to fetch booking';
+      const message =
+        error.response?.data?.message || "Failed to fetch booking";
       dispatch({
         type: BOOKING_ACTIONS.BOOKING_ERROR,
-        payload: message
+        payload: message,
       });
       toast.error(message);
     }
@@ -146,20 +149,39 @@ export const BookingProvider = ({ children }) => {
   const createBooking = async (bookingData) => {
     try {
       dispatch({ type: BOOKING_ACTIONS.SET_LOADING });
-      const response = await api.post('/api/bookings', bookingData);
+      const response = await api.post("/api/bookings", bookingData);
       dispatch({
         type: BOOKING_ACTIONS.CREATE_BOOKING,
-        payload: response.data
+        payload: response.data,
       });
-      toast.success('Booking created successfully!');
+      toast.success("Booking created successfully!");
       return response.data;
     } catch (error) {
-      const message = error.response?.data?.message || 'Failed to create booking';
+      const message =
+        error.response?.data?.message || "Failed to create booking";
+
+      //Handle specific overlap validation error
+      if (
+        message.includes("Drone unavailable") ||
+        message.includes("Conflicts with")
+      ) {
+        toast.error(
+          "Time slot unavailable! This drone is already booked for the selected time. Please choose different dates/times."
+        );
+      } else if (
+        message.includes("not available for the selected time period")
+      ) {
+        toast.error(
+          "Booking conflict detected! Please select different dates or times."
+        );
+      } else {
+        toast.error(message);
+      }
+
       dispatch({
         type: BOOKING_ACTIONS.BOOKING_ERROR,
-        payload: message
+        payload: message,
       });
-      toast.error(message);
       return null;
     }
   };
@@ -171,15 +193,16 @@ export const BookingProvider = ({ children }) => {
       const response = await api.put(`/api/bookings/${id}`, bookingData);
       dispatch({
         type: BOOKING_ACTIONS.UPDATE_BOOKING,
-        payload: response.data
+        payload: response.data,
       });
-      toast.success('Booking updated successfully!');
+      toast.success("Booking updated successfully!");
       return response.data;
     } catch (error) {
-      const message = error.response?.data?.message || 'Failed to update booking';
+      const message =
+        error.response?.data?.message || "Failed to update booking";
       dispatch({
         type: BOOKING_ACTIONS.BOOKING_ERROR,
-        payload: message
+        payload: message,
       });
       toast.error(message);
       return null;
@@ -193,18 +216,42 @@ export const BookingProvider = ({ children }) => {
       await api.delete(`/api/bookings/${id}`);
       dispatch({
         type: BOOKING_ACTIONS.DELETE_BOOKING,
-        payload: id
+        payload: id,
       });
-      toast.success('Booking cancelled successfully!');
+      toast.success("Booking cancelled successfully!");
       return true;
     } catch (error) {
-      const message = error.response?.data?.message || 'Failed to cancel booking';
+      const message =
+        error.response?.data?.message || "Failed to cancel booking";
       dispatch({
         type: BOOKING_ACTIONS.BOOKING_ERROR,
-        payload: message
+        payload: message,
       });
       toast.error(message);
       return false;
+    }
+  };
+
+  // Cancel booking with penalty calculation
+  const cancelBooking = async (id, reason = "User requested cancellation") => {
+    try {
+      dispatch({ type: BOOKING_ACTIONS.SET_LOADING });
+      const response = await api.post(`/api/bookings/${id}/cancel`, { reason });
+      dispatch({
+        type: BOOKING_ACTIONS.DELETE_BOOKING,
+        payload: id,
+      });
+      toast.success("Booking cancelled successfully!");
+      return response.data;
+    } catch (error) {
+      const message =
+        error.response?.data?.message || "Failed to cancel booking";
+      dispatch({
+        type: BOOKING_ACTIONS.BOOKING_ERROR,
+        payload: message,
+      });
+      toast.error(message);
+      return null;
     }
   };
 
@@ -228,14 +275,13 @@ export const BookingProvider = ({ children }) => {
     createBooking,
     updateBooking,
     deleteBooking,
+    cancelBooking,
     clearBooking,
-    clearError
+    clearError,
   };
 
   return (
-    <BookingContext.Provider value={value}>
-      {children}
-    </BookingContext.Provider>
+    <BookingContext.Provider value={value}>{children}</BookingContext.Provider>
   );
 };
 
@@ -243,7 +289,7 @@ export const BookingProvider = ({ children }) => {
 export const useBooking = () => {
   const context = useContext(BookingContext);
   if (!context) {
-    throw new Error('useBooking must be used within a BookingProvider');
+    throw new Error("useBooking must be used within a BookingProvider");
   }
   return context;
-}; 
+};

@@ -15,7 +15,10 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDateTime;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/bookings")
@@ -50,6 +53,38 @@ public class BookingController {
     @GetMapping("/byCustomerId/{id}")
     public ResponseEntity<List<MyBookingsDTO>> getBookingByCustomerId(@PathVariable Long id) {
        return ResponseEntity.ok(bookingService.getBookingsByCustomerId(id));
+    }
+    
+    @PostMapping("/{id}/cancel")
+    public ResponseEntity<?> cancelBooking(@PathVariable Long id, @RequestBody(required = false) Map<String, String> request) {
+        String reason = request != null ? request.get("reason") : "User requested cancellation";
+        bookingService.cancelBooking(id, reason);
+        return ResponseEntity.ok(new ApiResponse("Booking cancelled successfully"));
+    }
+    
+    @GetMapping("/availability/{droneId}")
+    public ResponseEntity<?> checkDroneAvailability(
+            @PathVariable Long droneId,
+            @RequestParam String startTime,
+            @RequestParam String endTime) {
+        try {
+            LocalDateTime start = LocalDateTime.parse(startTime);
+            LocalDateTime end = LocalDateTime.parse(endTime);
+            
+            boolean isAvailable = bookingService.isDroneAvailableForPeriod(droneId, start, end);
+            String status = bookingService.getDroneAvailabilityStatus(droneId, start, end);
+            
+            Map<String, Object> response = new HashMap<>();
+            response.put("available", isAvailable);
+            response.put("status", status);
+            response.put("droneId", droneId);
+            response.put("startTime", start);
+            response.put("endTime", end);
+            
+            return ResponseEntity.ok(response);
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(new ApiResponse("Invalid time format or error: " + e.getMessage()));
+        }
     }
     
 }

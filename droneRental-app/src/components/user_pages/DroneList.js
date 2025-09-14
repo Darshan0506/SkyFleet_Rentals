@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from "react";
 import { Link } from "react-router-dom";
-import { droneAPI } from "../../services/api";
+import { droneAPI, bookingAPI } from "../../services/api";
 import debounce from "lodash.debounce";
 
 const DroneList = () => {
@@ -124,6 +124,12 @@ const DroneList = () => {
         {status.charAt(0).toUpperCase() + status.slice(1).toLowerCase()}
       </span>
     );
+  };
+
+  // Check if drone is currently available (not currently in use)
+  const isDroneCurrentlyAvailable = (drone) => {
+    // If status is AVAILABLE, it's available for booking
+    return drone.status?.toLowerCase() === "available";
   };
 
   const renderPagination = () => {
@@ -367,13 +373,30 @@ const DroneList = () => {
                         <p className="mt-2 mb-0">
                           <strong>₹{drone.pricePerHour}</strong> / hour
                         </p>
-                        {drone.status.toLowerCase() === "available" && (
+                        {isDroneCurrentlyAvailable(drone) ? (
                           <Link
                             to={`/book/${drone.id}`}
                             className="btn btn-success btn-sm mt-2"
                           >
+                            <i className="fas fa-calendar-plus me-1"></i>
                             Book Now
                           </Link>
+                        ) : (
+                          <div className="d-grid">
+                            <button
+                              className="btn btn-secondary btn-sm"
+                              disabled
+                              title={`Drone is ${drone.status.toLowerCase()}`}
+                            >
+                              <i className="fas fa-clock me-1"></i>
+                              {drone.status.toLowerCase() === "booked" ? "Currently Booked" : "Unavailable"}
+                            </button>
+                            <small className="text-muted mt-1">
+                              {drone.status.toLowerCase() === "booked" 
+                                ? "Check back later or try different dates" 
+                                : "Under maintenance"}
+                            </small>
+                          </div>
                         )}
                       </div>
                     </div>

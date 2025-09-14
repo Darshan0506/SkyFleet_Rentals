@@ -83,15 +83,39 @@ const PenaltyModal = ({ open, onClose, penalty, booking, onPaymentSuccess }) => 
             <button type="button" className="btn-close" onClick={onClose}></button>
           </div>
           <div className="modal-body">
-            <p><strong>Reason:</strong> {penalty.penaltyReason}</p>
-            <p><strong>Amount:</strong> ₹{penalty.penaltyAmount?.toFixed(2)}</p>
-            <p><strong>Status:</strong> {penalty.penaltyStatus}</p>
+            <div className="alert alert-warning">
+              <h6><i className="fas fa-exclamation-triangle me-2"></i>Penalty Information</h6>
+            </div>
+            <div className="row">
+              <div className="col-md-6">
+                <p><strong>Reason:</strong> {penalty.penaltyReason}</p>
+                <p><strong>Amount:</strong> ₹{penalty.penaltyAmount?.toFixed(2)}</p>
+                <p><strong>Status:</strong> 
+                  <span className={`badge ${penalty.penaltyStatus === 'PENDING' ? 'bg-warning' : penalty.penaltyStatus === 'PAID' ? 'bg-success' : 'bg-danger'}`}>
+                    {penalty.penaltyStatus}
+                  </span>
+                </p>
+              </div>
+              <div className="col-md-6">
+                <p><strong>Booking ID:</strong> #{booking.id}</p>
+                <p><strong>Drone:</strong> {booking.drone?.brand} {booking.drone?.model}</p>
+                <p><strong>Original Amount:</strong> ₹{booking.totalAmount?.toFixed(2)}</p>
+              </div>
+            </div>
+            {penalty.penaltyReason === 'CANCELLATION' && (
+              <div className="alert alert-info mt-3">
+                <small>
+                  <i className="fas fa-info-circle me-1"></i>
+                  This penalty was applied because the booking was cancelled within 24 hours of the start time.
+                </small>
+              </div>
+            )}
           </div>
           <div className="modal-footer">
             <button type="button" className="btn btn-secondary" onClick={onClose} disabled={submitting}>
               Close
             </button>
-            {penalty.penaltyStatus === 'unpaid' && (
+            {penalty.penaltyStatus === 'PENDING' && (
               <button type="button" className="btn btn-danger" onClick={handlePenaltyPayment} disabled={submitting}>
                 {submitting ? 'Processing...' : 'Pay Penalty'}
               </button>
